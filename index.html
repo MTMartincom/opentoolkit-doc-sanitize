@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="MTMartin" />
+  <meta name="description" content="PDF & Image Sanitizer by MIA OpenToolkit: permanent redaction, pixelation blur, and metadata wiping 100% in your browser." />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self' blob: data:; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; worker-src 'self' blob:; connect-src 'self';" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <title>DOC-SANITIZE — MIA · OpenToolkit</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" width="46" height="46">
+            <defs>
+              <linearGradient id="hdrBase" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1e293b"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+              <linearGradient id="hdrAccent" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#34d399"/>
+                <stop offset="100%" stop-color="#0d9488"/>
+              </linearGradient>
+            </defs>
+            <rect x="4" y="4" width="56" height="56" rx="14" fill="url(#hdrBase)" stroke="#334155" stroke-width="2"/>
+            <path d="M18 16C18 13.7909 19.7909 12 22 12H36L44 20V38C44 40.2091 42.2091 42 40 42H22C19.7909 42 18 40.2091 18 38V16Z"
+                  fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+            <rect x="22" y="22" width="26" height="28" rx="5" fill="url(#hdrAccent)"/>
+            <rect x="26" y="29" width="18" height="4" rx="1.5" fill="#0f172a"/>
+            <rect x="26" y="36" width="12" height="4" rx="1.5" fill="#ffffff"/>
+          </svg>
+        </div>
+
+        <div>
+          <div class="brand-eyebrow">
+            <span class="mia-tag">MIA</span>
+            <span class="eyebrow-sep">/</span>
+            <span class="toolkit-tag">OpenToolkit</span>
+          </div>
+          <div class="brand-title-row">
+            <h1>DOC-SANITIZE</h1>
+            <span class="pill">100% Local · Destructive Redaction</span>
+          </div>
+          <p class="subtitle">
+            Permanently redact or blur sensitive areas on PDFs, ID cards, and photos while stripping hidden metadata.
+          </p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="inline-select">
+          <span class="sr-only">Theme</span>
+          <select id="themeSelect" aria-label="Theme">
+            <option value="auto">Auto</option>
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
+        </label>
+
+        <button id="btnMetadata" type="button" class="btn btn-ghost" disabled>Metadata Inspector</button>
+        <button id="btnAudit" type="button" class="btn btn-ghost">Network Audit</button>
+      </div>
+    </header>
+
+    <main class="workspace-grid">
+      <section class="card controls-panel" aria-label="Sanitization tools">
+        <div class="dropzone" id="dropzone" role="region" aria-label="Document or image dropzone">
+          <input id="fileInput" type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/webp" hidden />
+          <p class="dropzone-title">Drop a PDF or Image (ID, Passport, Photo)</p>
+          <p class="dropzone-hint" id="fileInfo">Local memory only · Zero server upload</p>
+          <button id="btnChooseFile" type="button" class="btn btn-secondary btn-sm">Choose File</button>
+        </div>
+
+        <div class="tool-box">
+          <span class="section-label">Redaction Brush Mode</span>
+          <div class="mode-grid" role="radiogroup" aria-label="Redaction mode">
+            <button type="button" class="mode-btn is-active" data-mode="black">Solid Black</button>
+            <button type="button" class="mode-btn" data-mode="white">Solid White</button>
+            <button type="button" class="mode-btn" data-mode="blur">Pixelate Blur</button>
+          </div>
+
+          <label class="field hidden" id="blurStrengthField">
+            <span>Pixelation block size (<span id="blurValue">16</span> px)</span>
+            <input id="blurInput" type="range" min="8" max="40" step="2" value="16" />
+          </label>
+
+          <div class="quick-row">
+            <button id="btnUndo" type="button" class="btn btn-xs btn-secondary" disabled>Undo Last</button>
+            <button id="btnClearPage" type="button" class="btn btn-xs btn-secondary" disabled>Clear Page</button>
+            <button id="btnApplyAllPages" type="button" class="btn btn-xs btn-secondary hidden" disabled>Copy to All Pages</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>Output filename</span>
+            <input id="baseNameInput" type="text" placeholder="Default: original-sanitized" autocomplete="off" />
+          </label>
+
+          <label class="field">
+            <span>Export format</span>
+            <select id="formatSelect">
+              <option value="application/pdf" data-ext="pdf">Clean PDF (flattened)</option>
+              <option value="image/png" data-ext="png">Clean PNG (lossless)</option>
+              <option value="image/jpeg" data-ext="jpg">Clean JPG (no EXIF)</option>
+              <option value="image/webp" data-ext="webp">Clean WebP (no EXIF)</option>
+            </select>
+          </label>
+
+          <label class="field" id="scaleField">
+            <span>Rasterization quality</span>
+            <select id="scaleSelect">
+              <option value="1.5">1.5x (~108 DPI)</option>
+              <option value="2" selected>2x (~144 DPI · Recommended)</option>
+              <option value="3">3x (~216 DPI · Print)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Metadata policy</span>
+            <input type="text" value="Strip all EXIF / PDF info" disabled />
+          </label>
+        </div>
+
+        <div class="action-row">
+          <button id="btnExport" type="button" class="btn btn-primary" disabled>Sanitize &amp; Download</button>
+        </div>
+
+        <div class="status-block">
+          <span class="status-text" id="statusText" role="status" aria-live="polite">Waiting for a PDF or image...</span>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progressBar"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card preview-panel" aria-label="Interactive redaction canvas">
+        <div class="panel-head">
+          <div>
+            <h2>Redaction Canvas</h2>
+            <p class="panel-sub">Click and drag over sensitive text, faces, or MRZ codes to cover them.</p>
+          </div>
+
+          <div class="page-nav">
+            <button id="btnPrevPage" type="button" class="btn btn-xs btn-secondary" disabled>&larr; Prev</button>
+            <span class="meta-pill" id="metaPage">No File</span>
+            <button id="btnNextPage" type="button" class="btn btn-xs btn-secondary" disabled>Next &rarr;</button>
+          </div>
+        </div>
+
+        <div class="canvas-stage" id="canvasStage">
+          <div class="empty-box" id="emptyBox">Load a PDF, ID photo, or document to start redacting.</div>
+          <canvas id="editorCanvas" class="editor-canvas hidden"></canvas>
+        </div>
+      </section>
+
+      <details class="card log-panel">
+        <summary class="panel-head log-summary">
+          <div>
+            <h2>Process Log</h2>
+            <p class="panel-sub">Click to inspect sanitization trace and metadata stripping.</p>
+          </div>
+          <button id="btnClearLog" type="button" class="btn btn-xs btn-secondary">Clear</button>
+        </summary>
+        <div id="logOutput" class="log-list" role="log" aria-live="polite"></div>
+      </details>
+    </main>
+
+    <footer class="footer">
+      <span>
+        Part of <strong>MIA · OpenToolkit</strong> by <strong>MTMartin</strong> · Self-hosted <code>./vendor/</code> modules · Zero trackers.
+      </span>
+    </footer>
+  </div>
+
+  <dialog id="metaDialog" class="dialog">
+    <div class="dialog-panel">
+      <div class="dialog-head">
+        <h2>Detected Metadata (Will Be Destroyed)</h2>
+        <button id="btnCloseMeta" type="button" class="btn btn-xs btn-secondary">Close</button>
+      </div>
+      <p class="dialog-note">Hidden properties found in the source file that will be stripped on export:</p>
+      <div id="metaList" class="audit-list"></div>
+    </div>
+  </dialog>
+
+  <dialog id="auditDialog" class="dialog">
+    <div class="dialog-panel">
+      <div class="dialog-head">
+        <h2>Network Audit</h2>
+        <button id="btnCloseAudit" type="button" class="btn btn-xs btn-secondary">Close</button>
+      </div>
+      <p class="dialog-note">Recorded entries via <code>performance.getEntriesByType("resource")</code>.</p>
+      <div id="resourceList" class="audit-list"></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

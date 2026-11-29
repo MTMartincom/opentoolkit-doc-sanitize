@@ -1,0 +1,34 @@
+MIA · OpenToolkit — Source-Available & Personal Use License
+Copyright (c) 2026 MTMartin. All rights reserved.
+
+1. GRANT OF PERSONAL USE & INSPECTION
+Permission is hereby granted, free of charge, to any individual to:
+(a) Use the hosted application at its official distribution URL
+    (https://mtmartincom.github.io/opentoolkit-doc-sanitize/) for personal,
+    educational, or non-commercial purposes; and
+(b) View and inspect the source code in this repository solely for
+    personal learning, security auditing, or professional portfolio review.
+
+2. RESTRICTIONS
+Except as expressly permitted above, you may NOT:
+(a) Commercial Use: Use the software or any part of its source code for
+    commercial purposes, paid services, ad-supported platforms, or any
+    activity intended for financial gain.
+(b) Redistribution & Re-hosting: Copy, host, deploy, mirror, or
+    distribute this software or derivative works on any other website,
+    server, app store, or public/private platform without prior written
+    permission from the author (MTMartin).
+(c) Rebranding: Remove, alter, or obscure the "MIA · OpenToolkit" or
+    "MTMartin" brand identity, attribution notices, or license terms.
+
+3. THIRD-PARTY COMPONENTS
+This repository includes self-hosted builds of Mozilla PDF.js (Apache 2.0)
+and pdf-lib (MIT) under `./vendor/`, which remain subject to their
+respective open-source licenses.
+
+4. DISCLAIMER OF WARRANTY
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE
+USE OF THE SOFTWARE.
